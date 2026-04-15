@@ -1,0 +1,295 @@
+openapi: 3.0.0
+info:
+  title: FinSense AI API
+  description: API for FinSense AI application handling user onboarding, master agent queries, and statement parsing.
+  version: 1.0.0
+servers:
+  - url: https://fin-sense-ai-eight.vercel.app/
+    description: Production Server
+  - url: http://localhost:5000
+    description: Local Development Server
+
+paths:
+  /health:
+    get:
+      summary: Health Check
+      description: Simple endpoint to check if the service is running.
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  message:
+                    type: string
+                    example: "Service is up and running"
+
+  /master_agent:
+    post:
+      summary: Master Agent Query
+      description: endpoint to interact with the Master Agent for financial queries.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasterAgentRequest"
+            example:
+              user_id: "USR002"
+              query: "Explain me about bonds"
+      responses:
+        "200":
+          description: Successful response from Master Agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterAgentResponse"
+        "400":
+          description: Bad Request (Missing fields)
+        "500":
+          description: Internal Server Error
+
+  /parse_statements:
+    post:
+      summary: Parse Financial Statements
+      description: Triggers parsing of user financial statements (currently uses dummy data).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParseStatementsRequest"
+            example:
+              user_id: "USR006"
+      responses:
+        "200":
+          description: Successfully parsed statements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParseStatementsResponse"
+        "404":
+          description: User not found
+        "500":
+          description: Internal Server Error
+
+  /user_onboard:
+    post:
+      summary: User Onboarding
+      description: Onboards a new user and saves their profile.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserOnboardRequest"
+            example:
+              user_id: "USR005"
+              username: "Vikram Patel"
+              user_mobile_number: "9812345678"
+              user_email: "vikram.patel@gmail.com"
+              user_gender: "Male"
+              average_income: 80000
+              user_age: 35
+              user_occupation: "Entrepreneur"
+              financial_goal: "Plan retirement and secure family"
+              total_money_in_savings_account: 50000
+      responses:
+        "200":
+          description: User successfully onboarded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserOnboardResponse"
+        "500":
+          description: Internal Server Error
+
+  /budget_insights:
+    post:
+      summary: Get Budget Insights
+      description: Generates a comprehensive financial report using the Compass Agent (LLM).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetInsightsRequest"
+            example:
+              user_id: "USR006"
+      responses:
+        "200":
+          description: Successful response with full budget analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetInsightsResponse"
+        "400":
+          description: Bad Request (Missing user_id)
+        "500":
+          description: Internal Server Error
+
+components:
+  schemas:
+    MasterAgentRequest:
+      type: object
+      required:
+        - user_id
+        - query
+      properties:
+        user_id:
+          type: string
+          description: Unique identifier for the user.
+        query:
+          type: string
+          description: The user's financial question or query.
+
+    MasterAgentResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        user_id:
+          type: string
+        response:
+          type: string
+          description: The agent's answer to the query.
+
+    ParseStatementsRequest:
+      type: object
+      properties:
+        user_id:
+          type: string
+          default: "USR001"
+          description: Unique identifier for the user.
+
+    ParseStatementsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        user_id:
+          type: string
+        processed_count:
+          type: integer
+          description: Number of transactions processed.
+        data:
+          type: array
+          items:
+            type: object
+            description: Processed transaction data objects.
+
+    UserOnboardRequest:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: string
+        username:
+          type: string
+        user_mobile_number:
+          type: string
+        user_email:
+          type: string
+        user_gender:
+          type: string
+        average_income:
+          type: number
+        user_age:
+          type: integer
+        user_occupation:
+          type: string
+        financial_goal:
+          type: string
+        total_money_in_savings_account:
+          type: number
+          description: Total balance in the user's savings account.
+
+    UserOnboardResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        user_id:
+          type: string
+        profile_response:
+          type: object
+          description: Database response for profile creation.
+        output:
+          type: object
+          description: Output from the onboarding agent.
+
+    BudgetInsightsRequest:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: string
+          description: Unique identifier for the user.
+
+    BudgetInsightsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        user_id:
+          type: string
+        response:
+          type: object
+          description: Comprehensive financial report generated by Compass Agent.
+          properties:
+            user_id:
+              type: string
+            month:
+              type: string
+            financial_score:
+              type: number
+            final_narrative_report:
+              type: string
+            nudges:
+              type: array
+              items:
+                type: string
+            executive_summary:
+              type: object
+              properties:
+                overall_health:
+                  type: string
+                key_findings:
+                  type: array
+                  items:
+                    type: string
+            action_items:
+              type: array
+              items:
+                type: object
+                properties:
+                  priority:
+                    type: string
+                  action:
+                    type: string
+                  impact:
+                    type: string
+            smart_reallocation_plan:
+              type: array
+              items:
+                type: object
+                properties:
+                  bucket:
+                    type: string
+                  current_pct:
+                    type: number
+                  suggested_pct:
+                    type: number
+                  reason:
+                    type: string

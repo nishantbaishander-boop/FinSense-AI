@@ -1,0 +1,14 @@
+.venv
+.git
+.mypy_cache
+.ruff_cache
+__pycache__
+*.pyc
+master_agent_xray_graph.png
+tests/
+docs/
+requirements-dev.txt
+
+# Force pip by ignoring uv/poetry files
+uv.lock
+pyproject.toml

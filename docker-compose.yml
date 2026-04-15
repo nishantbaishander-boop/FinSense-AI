@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  finsense-ai:
+    build: .
+    container_name: finsense-ai
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped

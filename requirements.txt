@@ -1,0 +1,14 @@
+flask>=3.1.2
+gunicorn>=25.0.1
+langchain>=1.2.7
+langchain-classic>=1.0.1
+langchain-groq>=1.1.1
+langchain-openai>=1.1.7
+langchain-tavily>=0.2.17
+langgraph>=0.1.0
+langgraph-checkpoint-sqlite>=3.0.3
+msgpack>=1.1.2
+opik>=1.10.1
+pymongo[srv]>=4.16.0
+python-dotenv>=1.2.1
+tavily-python>=0.7.19
